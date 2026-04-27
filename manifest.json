@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Jetfin Autofill",
+  "version": "1.0",
+  "description": "Заполняет обязательные поля заявки тестовыми данными. Ничего не отправляет.",
+  "icons": {
+    "128": "icons/icon.png"
+  },
+  "action": {
+    "default_title": "Jetfin Autofill",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.png"
+  },
+  "permissions": ["scripting", "activeTab"]
+}
