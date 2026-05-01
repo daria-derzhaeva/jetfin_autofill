@@ -63,6 +63,25 @@ function randomKzVin() {
   return s;
 }
 
+function randUpperLatin(n) {
+  // Restricted to letters that visually overlap Cyrillic — same set the
+  // KZ traffic police uses on physical plates.
+  const letters = "ABEKMHOPCTYX";
+  let s = "";
+  for (let i = 0; i < n; i++) s += letters[Math.floor(Math.random() * letters.length)];
+  return s;
+}
+
+// Госномер mask [60]/[60c]: 3 digits, 3 uppercase Latin letters, 2 digits.
+function randomVehiclePlate() {
+  return randDigits(3) + randUpperLatin(3) + randDigits(2);
+}
+
+// Техпаспорт mask [61]/[61c]: 2 uppercase Latin letters, 8 digits.
+function randomTechCertNo() {
+  return randUpperLatin(2) + randDigits(8);
+}
+
 // ---------- field lookup ----------
 
 function findField({ id, name, aria, label }) {
@@ -498,14 +517,7 @@ const FIELDS = [
       aria: "Гос. номер",
       label: "номер автомобиля",
     },
-    value: () => {
-      const letters = "ABEKMHOPCTYX";
-      let plate = "";
-      for (let i = 0; i < 3; i++) plate += Math.floor(Math.random() * 10);
-      for (let i = 0; i < 3; i++) plate += letters[Math.floor(Math.random() * letters.length)];
-      plate += "02";
-      return plate;
-    },
+    value: () => randomVehiclePlate(),
   },
   {
     key: "vehicle_sales_price",
@@ -546,7 +558,7 @@ const FIELDS = [
       name: "resource[vehicle_technical_certificate_no]",
       aria: "Тех. паспорт",
     },
-    value: () => randDigits(9),
+    value: () => randomTechCertNo(),
   },
   {
     key: "vehicle_technical_certificate_no_new",
@@ -555,7 +567,7 @@ const FIELDS = [
       name: "resource[vehicle_technical_certificate_no_new]",
       aria: "Техпаспорт после перерегистрации",
     },
-    value: () => randDigits(9),
+    value: () => randomTechCertNo(),
   },
   {
     key: "vehicle_no_new",
@@ -564,14 +576,7 @@ const FIELDS = [
       name: "resource[vehicle_no_new]",
       aria: "Госномер после перерегистрации [60c]",
     },
-    value: () => {
-      const letters = "ABEKMHOPCTYX";
-      let plate = "";
-      for (let i = 0; i < 3; i++) plate += Math.floor(Math.random() * 10);
-      for (let i = 0; i < 3; i++) plate += letters[Math.floor(Math.random() * letters.length)];
-      plate += "02";
-      return plate;
-    },
+    value: () => randomVehiclePlate(),
   },
   {
     key: "vehicle_technical_certificate_issued_at",
