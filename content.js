@@ -841,6 +841,26 @@ async function processField(def) {
   return "filled";
 }
 
+function findSaveButton() {
+  return (
+    document.querySelector('button[type="submit"][data-type="ok"]') ||
+    [...document.querySelectorAll("button")].find(
+      (b) => b.getAttribute("title") === "Save" || b.textContent.trim() === "Save",
+    ) ||
+    null
+  );
+}
+
+function clickSaveButton() {
+  const btn = findSaveButton();
+  if (!btn) {
+    console.log("[jetfin-autofill] Save button: not found, not clicked");
+    return;
+  }
+  btn.click();
+  console.log("[jetfin-autofill] Save button: clicked");
+}
+
 function processCheckbox(text) {
   const el = findCheckboxByLabel(text);
   if (!el) return "missing";
@@ -951,6 +971,8 @@ async function autofill() {
     for (const d of diagnostics) console.log(d.key, "→", d.hint);
     console.groupEnd();
   }
+
+  clickSaveButton();
 }
 
 autofill();
