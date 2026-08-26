@@ -972,6 +972,9 @@ async function autofill() {
     console.groupEnd();
   }
 
+  // The "Водитель это клиент" click above triggers the page's own JS to
+  // pull in driver data asynchronously — give it time to land before Save.
+  await sleep(1000);
   clickSaveButton();
 }
 
