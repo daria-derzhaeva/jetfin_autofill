@@ -905,6 +905,15 @@ function isDriverDataFilled() {
   return nameFilled && iinFilled;
 }
 
+async function waitForDriverDataFilled(timeoutMs) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (isDriverDataFilled()) return true;
+    await sleep(150);
+  }
+  return false;
+}
+
 async function autofill() {
   const stats = { filled: 0, skipped: 0, missing: 0, select_no_option: 0 };
   const missing = [];
@@ -931,6 +940,16 @@ async function autofill() {
       console.log(
         '[jetfin-autofill] checkbox "Водитель это клиент": CLICK — driver fields 147/148 not fully filled',
       );
+      const r = processCheckbox(text);
+      stats[r]++;
+      if (r === "missing") missing.push(`checkbox "${text}":missing`);
+      if (r === "filled") {
+        const ok = await waitForDriverDataFilled(5000);
+        console.log(
+          `[jetfin-autofill] driver fields 147/148: ${ok ? "confirmed filled" : "TIMEOUT waiting for fill"} after checkbox click`,
+        );
+      }
+      continue;
     }
     const r = processCheckbox(text);
     stats[r]++;
@@ -972,9 +991,6 @@ async function autofill() {
     console.groupEnd();
   }
 
-  // The "Водитель это клиент" click above triggers the page's own JS to
-  // pull in driver data asynchronously — give it time to land before Save.
-  await sleep(1000);
   clickSaveButton();
 }
 
