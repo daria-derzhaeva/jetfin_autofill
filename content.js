@@ -849,6 +849,42 @@ function processCheckbox(text) {
   return "filled";
 }
 
+// "Водитель это клиент" fills client_driver_name/client_driver_identification_no
+// via the page's own JS when clicked. If they're already filled — by an
+// operator or synced from another system — clicking would overwrite them,
+// so the click is skipped instead. Missing element = treated as not filled.
+function isDriverDataFilled() {
+  const nameEl = findField({
+    id: "resource_client_driver_name",
+    name: "resource[client_driver_name]",
+  });
+  const iinEl = findField({
+    id: "resource_client_driver_identification_no",
+    name: "resource[client_driver_identification_no]",
+  });
+
+  if (!nameEl || !iinEl) {
+    console.log(
+      `[jetfin-autofill] driver fields 147/148: element not found ` +
+        `(name=${nameEl ? "found" : "MISSING"}, iin=${iinEl ? "found" : "MISSING"}) → treated as not filled`,
+    );
+    return false;
+  }
+
+  // Inputmask on the ИИН field can leave placeholder artifacts in .value on
+  // an empty field, so isEmpty() alone isn't reliable there — require
+  // exactly 12 digits after stripping non-digits.
+  const nameFilled = !isEmpty(nameEl);
+  const iinFilled = /^\d{12}$/.test(iinEl.value.replace(/\D/g, ""));
+
+  console.log(
+    `[jetfin-autofill] driver fields 147/148: name=${nameFilled ? "filled" : "empty"}, ` +
+      `iin=${iinFilled ? "filled" : "empty"}`,
+  );
+
+  return nameFilled && iinFilled;
+}
+
 async function autofill() {
   const stats = { filled: 0, skipped: 0, missing: 0, select_no_option: 0 };
   const missing = [];
@@ -864,6 +900,18 @@ async function autofill() {
   }
 
   for (const text of CHECKBOXES) {
+    if (text === "Водитель это клиент") {
+      if (isDriverDataFilled()) {
+        console.log(
+          '[jetfin-autofill] checkbox "Водитель это клиент": SKIP click — driver fields 147/148 already filled',
+        );
+        stats.skipped++;
+        continue;
+      }
+      console.log(
+        '[jetfin-autofill] checkbox "Водитель это клиент": CLICK — driver fields 147/148 not fully filled',
+      );
+    }
     const r = processCheckbox(text);
     stats[r]++;
     if (r === "missing") missing.push(`checkbox "${text}":missing`);
